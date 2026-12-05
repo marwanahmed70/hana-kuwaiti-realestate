@@ -29,7 +29,7 @@
                 </div>
             </div>
             <a id="headerWhatsappBtn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black transition flex items-center gap-2 shadow-lg">
-                <i class="fa-brands fa-whatsapp text-base"></i> تواصل معنا مباشرة
+                <i class="fa-brands fa-whatsapp text-base"></i> تواصل مع الإدارة
             </a>
         </div>
     </header>
@@ -84,11 +84,9 @@
         </div>
     </section>
 
-    <!-- شبكة عرض العقارات للزبائن (Cards Grid) -->
+    <!-- شبكة عرض العقارات للزبائن -->
     <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
-        <div id="clientPropertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <!-- يتم توليد الكروت هنا تلقائياً -->
-        </div>
+        <div id="clientPropertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
     </main>
 
     <!-- الفوتر -->
@@ -97,14 +95,14 @@
         <p>جميع الحقوق محفوظة © 2026</p>
     </footer>
 
-    <!-- برمجة الربط السحابي وواتساب بيزنس -->
+    <!-- برمجة الربط السحابي وواتساب المناديب الثابت -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         // ==========================================
-        // ضع رقم واتساب بيزنس الخاص بك هنا بالصيغة الدولية (بدون + أو أصفار في البداية)
-        const companyWhatsApp = "96597415366"; 
+        // رقم واتساب الإدارة الاحتياطي (يستخدم في الهيدر أو لو المندوب ملوش رقم مسجل)
+        const defaultWhatsApp = "96500000000"; 
         // ==========================================
 
         const firebaseConfig = {
@@ -121,10 +119,22 @@
 
         let availableProperties = [];
 
-        // تهيئة زر الواتساب العام في الهيدر
-        document.getElementById('headerWhatsappBtn').href = `https://wa.me/${companyWhatsApp}?text=${encodeURIComponent("السلام عليكم مكتب هنا الكويتية العقارية، أرغب في الاستفسار عن العروض المتاحة لديكم.")}`;
+        document.getElementById('headerWhatsappBtn').href = `https://wa.me/${defaultWhatsApp}?text=${encodeURIComponent("السلام عليكم مكتب هنا الكويتية العقارية، أرغب في الاستفسار عن العروض المتاحة لديكم.")}`;
 
-        // دالة تشغيل الفيديو المدمج (يوتيوب / درايف / مباشر)
+        // دالة تنسيق الرقم ليصبح دولياً وصالحاً للواتساب
+        function formatPhoneForWhatsApp(rawPhone) {
+            if (!rawPhone) return defaultWhatsApp;
+            let cleaned = rawPhone.toString()
+                .replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))
+                .replace(/\D/g, '')
+                .replace(/^0+/, '');
+
+            if (!cleaned) return defaultWhatsApp;
+            if (cleaned.length === 8) return '965' + cleaned; // كويتي
+            if (cleaned.length === 10 && cleaned.startsWith('1')) return '20' + cleaned; // مصري
+            return cleaned;
+        }
+
         function getEmbedMediaHTML(url) {
             if (!url) {
                 return `
@@ -154,18 +164,30 @@
             return `<video src="${url}" controls class="w-full h-48 rounded-2xl bg-black object-cover" preload="metadata"></video>`;
         }
 
-        // جلب العقارات المتاحة فقط من Firebase (بدون بيانات الملاك أو المناديب)
+        // جلب بيانات المناديب وأرقام واتسابهم ثم جلب العقارات المتاحة
         async function loadPublicProperties() {
             try {
+                // 1. جلب خريطة أرقام الواتساب الخاصة بالمناديب من جدول users
+                const usersSnapshot = await getDocs(collection(db, "users"));
+                const agentWhatsAppMap = {};
+                usersSnapshot.forEach((docSnap) => {
+                    const uData = docSnap.data();
+                    if (uData.name && uData.whatsapp) {
+                        agentWhatsAppMap[uData.name] = formatPhoneForWhatsApp(uData.whatsapp);
+                    }
+                });
+
+                // 2. جلب العقارات المتاحة وربط كل عقار برقم واتساب المندوب المسؤول عنه
                 const querySnapshot = await getDocs(collection(db, "apartments"));
                 availableProperties = [];
                 const govSet = new Set();
 
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
-                    // فلتر أمان: عرض العقارات "المتاحة" فقط للجمهور واستبعاد الطلبات والمباعة والمحجوزة
                     if (data.status === "متاحة" && data.dealType !== "طلب") {
-                        // استخراج البيانات العامة فقط وتجاهل بيانات المالك والمندوب
+                        // البحث عن رقم المندوب الثابت، ولو مش متسجل يستخدم رقم الإدارة الاحتياطي
+                        const assignedWhatsApp = agentWhatsAppMap[data.agent] || defaultWhatsApp;
+
                         availableProperties.push({
                             id: docSnap.id,
                             propType: data.propType || 'عقار',
@@ -176,16 +198,15 @@
                             swapOffered: data.swapOffered || '',
                             swapRequired: data.swapRequired || '',
                             videoUrl: data.videoUrl || '',
-                            isFeatured: !!data.isFeatured
+                            isFeatured: !!data.isFeatured,
+                            contactPhone: assignedWhatsApp
                         });
                         if (data.governorate) govSet.add(data.governorate);
                     }
                 });
 
-                // ترتيب العروض المميزة لتظهر في البداية
                 availableProperties.sort((a, b) => (b.isFeatured === true) - (a.isFeatured === true));
 
-                // تعبئة قائمة المحافظات المتاحة
                 const govSelect = document.getElementById('clientFilterGov');
                 govSet.forEach(gov => {
                     govSelect.appendChild(new Option(gov, gov));
@@ -233,7 +254,6 @@
             filtered.forEach(prop => {
                 const shortCode = prop.id.slice(-5).toUpperCase();
                 
-                // تنسيق السعر أو تفاصيل البدل
                 let priceBlock = '';
                 let priceTextForWhatsapp = '';
 
@@ -256,9 +276,8 @@
                     priceTextForWhatsapp = formattedPrice;
                 }
 
-                // تجهيز رسالة الواتساب التلقائية للعميل
                 const waMessage = `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن هذا العقار:\n• كود العرض: #${shortCode}\n• العقار: ${prop.propType} (${prop.dealType})\n• الموقع: ${prop.governorate} - ${prop.city}\n• التفاصيل/السعر: ${priceTextForWhatsapp}`;
-                const waLink = `https://wa.me/${companyWhatsApp}?text=${encodeURIComponent(waMessage)}`;
+                const waLink = `https://wa.me/${prop.contactPhone}?text=${encodeURIComponent(waMessage)}`;
 
                 const featuredRibbon = prop.isFeatured 
                     ? `<span class="bg-amber-500 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm"><i class="fa-solid fa-star"></i> عرض مميز</span>` 
@@ -267,7 +286,6 @@
                 const cardHTML = `
                     <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition border border-slate-200 flex flex-col justify-between space-y-4">
                         <div class="space-y-3">
-                            <!-- شريط نوع العرض والتمييز -->
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-1.5">
                                     <span class="px-3 py-1 bg-slate-900 text-amber-400 rounded-lg text-xs font-black">${prop.dealType}</span>
@@ -276,10 +294,8 @@
                                 ${featuredRibbon}
                             </div>
 
-                            <!-- مشغل الفيديو أو الصورة البديلة -->
                             ${getEmbedMediaHTML(prop.videoUrl)}
 
-                            <!-- العنوان والمنطقة -->
                             <div>
                                 <div class="flex justify-between items-center text-[11px] text-slate-400 font-bold mb-0.5">
                                     <span>كود العرض: #${shortCode}</span>
@@ -289,11 +305,10 @@
                                 </h3>
                             </div>
 
-                            <!-- السعر أو البدل -->
                             ${priceBlock}
                         </div>
 
-                        <!-- زر واتساب بيزنس المباشر -->
+                        <!-- زر واتساب مباشر لرقم المندوب الثابت -->
                         <a href="${waLink}" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition shadow-md flex items-center justify-center gap-2 text-sm">
                             <i class="fa-brands fa-whatsapp text-xl"></i> اطلب التفاصيل عبر واتساب
                         </a>
