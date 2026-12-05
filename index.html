@@ -46,22 +46,26 @@
         </div>
     </div>
 
-    <!-- نافذة تعديل حساب الموظف (للأدمن فقط) -->
+    <!-- نافذة تعديل حساب الموظف ورقم الواتساب (للأدمن فقط) -->
     <div id="editUserModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 text-right">
             <div class="flex justify-between items-center pb-3 border-b">
-                <h3 class="text-base font-black text-slate-900"><i class="fa-solid fa-user-pen text-indigo-600"></i> تعديل الاسم وكلمة السر</h3>
+                <h3 class="text-base font-black text-slate-900"><i class="fa-solid fa-user-pen text-indigo-600"></i> تعديل بيانات المندوب والواتساب</h3>
                 <button onclick="closeEditUserModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="handleUpdateUserSubmit(event)" class="space-y-3">
                 <input type="hidden" id="editUserId">
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم الجديد</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم</label>
                     <input type="text" id="editUserNameInput" required class="w-full px-3 py-2 text-xs bg-slate-50 border rounded-xl font-bold">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
                     <input type="text" id="editUserPassInput" required class="w-full px-3 py-2 text-xs bg-slate-50 border rounded-xl font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-emerald-700 mb-1"><i class="fa-brands fa-whatsapp"></i> رقم واتساب المندوب (لربط عروضه بالزبائن)</label>
+                    <input type="text" id="editUserWhatsappInput" placeholder="مثال: 96599999999" class="w-full px-3 py-2 text-xs bg-emerald-50/50 border border-emerald-200 rounded-xl font-bold">
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">الصلاحية</label>
@@ -77,26 +81,27 @@
 
     <!-- نافذة إدارة المناديب والحسابات -->
     <div id="usersModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 text-right">
+        <div class="bg-white rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 text-right">
             <div class="flex justify-between items-center pb-3 border-b">
-                <h3 class="text-base font-black text-slate-900"><i class="fa-solid fa-users-gear text-indigo-600"></i> إدارة حسابات المناديب</h3>
+                <h3 class="text-base font-black text-slate-900"><i class="fa-solid fa-users-gear text-indigo-600"></i> إدارة حسابات المناديب وأرقام الواتساب</h3>
                 <button onclick="closeUsersModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <form onsubmit="addNewUser(event)" class="space-y-3 bg-slate-50 p-4 rounded-xl border">
                 <h4 class="text-xs font-black text-slate-800">إضافة مندوب أو أدمن جديد</h4>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input type="text" id="newUserName" required placeholder="اسم المستخدم" class="px-3 py-2 text-xs bg-white border rounded-lg">
-                    <input type="password" id="newUserPass" required placeholder="كلمة المرور" class="px-3 py-2 text-xs bg-white border rounded-lg">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" id="newUserName" required placeholder="اسم المستخدم *" class="px-3 py-2 text-xs bg-white border rounded-lg font-bold">
+                    <input type="password" id="newUserPass" required placeholder="كلمة المرور *" class="px-3 py-2 text-xs bg-white border rounded-lg font-bold">
+                    <input type="text" id="newUserWhatsapp" placeholder="رقم الواتساب (مثال: 965xxxxxxxx)" class="px-3 py-2 text-xs bg-white border border-emerald-300 rounded-lg font-bold">
                     <select id="newUserRole" class="px-3 py-2 text-xs bg-white border rounded-lg font-bold">
                         <option value="agent">مندوب</option>
                         <option value="admin">أدمن</option>
                     </select>
                 </div>
-                <button type="submit" class="w-full bg-slate-900 text-amber-400 font-bold py-2 rounded-lg text-xs">إضافة الحساب</button>
+                <button type="submit" class="w-full bg-slate-900 text-amber-400 font-bold py-2.5 rounded-lg text-xs hover:bg-slate-800 transition">إضافة الحساب وحفظ الرقم</button>
             </form>
             <div>
-                <h4 class="text-xs font-black text-slate-700 mb-2">الحسابات المسجلة</h4>
-                <div id="usersListContainer" class="space-y-2 max-h-44 overflow-y-auto"></div>
+                <h4 class="text-xs font-black text-slate-700 mb-2">الحسابات المسجلة (اضغط على القلم لتعديل رقم الواتساب)</h4>
+                <div id="usersListContainer" class="space-y-2 max-h-52 overflow-y-auto"></div>
             </div>
         </div>
     </div>
@@ -288,7 +293,7 @@
                             <input type="text" id="ownerName" required placeholder="اسم المالك" class="w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl">
                         </div>
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون المالك * <span class="text-amber-700">(محجوب عن غير المالك والأدمن)</span></label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">رقم تليفون المالك * <span class="text-amber-700">(سري للمكتب فقط)</span></label>
                             <input type="text" id="ownerPhone" required placeholder="رقم الهاتف" class="w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl">
                         </div>
                     </div>
@@ -328,7 +333,7 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border">
                         <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">المافظة / المنطقة الرئيسية *</label>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">المحافظة / المنطقة الرئيسية *</label>
                             <select id="governorateSelect" onchange="updateCityOptions()" required class="w-full px-3 py-2 text-sm bg-white border rounded-xl font-bold"></select>
                         </div>
                         <div>
@@ -365,11 +370,11 @@
                         </label>
                     </div>
 
-                    <!-- إدخال رابط الفيديو المباشر وسواء كان Google Drive أو يوتيوب -->
+                    <!-- إدخال رابط الفيديو المباشر -->
                     <div class="bg-slate-50 p-4 rounded-xl border space-y-2">
                         <label class="block text-xs font-bold text-slate-700 mb-1"><i class="fa-solid fa-link text-amber-600"></i> رابط فيديو المعاينة (Google Drive أو يوتيوب) — حفظ فوري بدون انتظار</label>
                         <input type="url" id="videoUrlInput" placeholder="أضف رابط جوجل درايف أو يوتيوب هنا..." class="w-full px-3 py-2 text-sm bg-white border rounded-xl">
-                        <p class="text-[11px] text-slate-500">💡 الصق رابط Google Drive (بعد جعله متاحاً لأي شخص لديه الرابط) أو رابط يوتيوب، وسيعمل فوراً بدون شاشات سوداء[cite: 1]!</p>
+                        <p class="text-[11px] text-slate-500">💡 الصق رابط Google Drive (بعد جعله متاحاً لأي شخص لديه الرابط) أو رابط يوتيوب، وسيعمل فوراً بدون شاشات سوداء!</p>
                     </div>
 
                     <div>
@@ -429,7 +434,7 @@
         </section>
     </main>
 
-    <!-- البرمجة السحابية مع Firebase ودعم مشغل Google Drive الذكي -->
+    <!-- البرمجة السحابية مع Firebase -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs, setDoc, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -446,7 +451,6 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
-        // المناطق والمحافظات المحدثة بالكامل
         const kuwaitLocations = {
             "مدينة المطلاع السكنية": ["المطلاع N1", "المطلاع N2", "المطلاع N3", "المطلاع N4", "المطلاع N5", "المطلاع N6", "المطلاع N7", "المطلاع N8", "المطلاع N9", "المطلاع N10", "المطلاع N11", "المطلاع N12"],
             "محافظة الجهراء": ["جابر الأحمد", "القيروان", "الصليبخات", "شمال غرب الصليبخات", "الجهراء القديمة", "النسيم", "العيون", "الواحة", "سعد العبدالله", "القصر", "كبد"],
@@ -471,7 +475,8 @@
 
                 if (users.length === 0) {
                     const defaultUsers = [
-                        { id: "user_alaa", name: "حياه", password: "12345678900", role: "admin" }                    ];
+                        { id: "user_alaa", name: "حياه", password: "12345678900", role: "admin", whatsapp: "" }
+                    ];
                     for(let u of defaultUsers) {
                         await setDoc(doc(db, "users", u.id), u);
                         users.push(u);
@@ -606,19 +611,27 @@
         function renderUsersList() {
             const container = document.getElementById('usersListContainer');
             if(!container) return;
-            container.innerHTML = users.map((u) => `
-                <div class="flex justify-between items-center bg-slate-50 p-2.5 rounded-xl border text-xs font-bold">
-                    <div>
-                        <span class="text-slate-900">${u.name}</span>
-                        <span class="px-2 py-0.5 rounded text-[10px] ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${u.role === 'admin' ? 'أدمن' : 'مندوب'}</span> 
-                        <span class="text-slate-500 font-normal">(باسورد: ${u.password})</span>
+            container.innerHTML = users.map((u) => {
+                const waBadge = u.whatsapp 
+                    ? `<span class="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200 font-bold"><i class="fa-brands fa-whatsapp"></i> ${u.whatsapp}</span>`
+                    : `<span class="text-rose-600 bg-rose-50 px-2 py-0.5 rounded border border-rose-200 font-normal">بدون واتساب</span>`;
+                return `
+                    <div class="flex flex-wrap justify-between items-center bg-slate-50 p-2.5 rounded-xl border text-xs font-bold gap-2">
+                        <div class="space-y-1">
+                            <div>
+                                <span class="text-slate-900">${u.name}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] ${u.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-slate-200 text-slate-700'}">${u.role === 'admin' ? 'أدمن' : 'مندوب'}</span> 
+                                <span class="text-slate-500 font-normal">(باسورد: ${u.password})</span>
+                            </div>
+                            <div>${waBadge}</div>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="openEditUserModal('${u.id}')" class="w-8 h-8 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition inline-flex items-center justify-center" title="تعديل الاسم والباسورد والواتساب"><i class="fa-solid fa-pen"></i></button>
+                            ${u.name !== 'الاء' ? `<button onclick="deleteUser('${u.id}')" class="w-8 h-8 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition inline-flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1">
-                        <button onclick="openEditUserModal('${u.id}')" class="w-7 h-7 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition inline-flex items-center justify-center" title="تعديل"><i class="fa-solid fa-pen"></i></button>
-                        ${u.name !== 'الاء' ? `<button onclick="deleteUser('${u.id}')" class="w-7 h-7 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition inline-flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>` : ''}
-                    </div>
-                </div>
-            `).join('');
+                `;
+            }).join('');
         }
 
         window.openEditUserModal = function(userId) {
@@ -627,6 +640,7 @@
             document.getElementById('editUserId').value = u.id;
             document.getElementById('editUserNameInput').value = u.name;
             document.getElementById('editUserPassInput').value = u.password;
+            document.getElementById('editUserWhatsappInput').value = u.whatsapp || '';
             document.getElementById('editUserRoleInput').value = u.role;
             document.getElementById('editUserModal').classList.remove('hidden');
         };
@@ -640,10 +654,16 @@
             const userId = document.getElementById('editUserId').value;
             const newName = document.getElementById('editUserNameInput').value.trim();
             const newPass = document.getElementById('editUserPassInput').value.trim();
+            const newWhatsapp = document.getElementById('editUserWhatsappInput').value.trim();
             const newRole = document.getElementById('editUserRoleInput').value;
 
             try {
-                await setDoc(doc(db, "users", userId), { name: newName, password: newPass, role: newRole });
+                await setDoc(doc(db, "users", userId), { 
+                    name: newName, 
+                    password: newPass, 
+                    whatsapp: newWhatsapp, 
+                    role: newRole 
+                });
                 if (currentUser === users.find(u => u.id === userId)?.name) {
                     currentUser = newName;
                     localStorage.setItem('kuwaiti_user', JSON.stringify(currentUser));
@@ -651,7 +671,7 @@
                 await fetchUsers();
                 closeEditUserModal();
                 updateUserBadge();
-                alert("تم التحديث بنجاح!");
+                alert("تم تحديث بيانات المندوب ورقم الواتساب بنجاح!");
             } catch (err) {
                 alert("خطأ: " + err.message);
             }
@@ -661,6 +681,7 @@
             e.preventDefault();
             const name = document.getElementById('newUserName').value.trim();
             const pass = document.getElementById('newUserPass').value.trim();
+            const whatsapp = document.getElementById('newUserWhatsapp').value.trim();
             const role = document.getElementById('newUserRole').value;
             const userId = "user_" + Date.now();
 
@@ -670,11 +691,12 @@
             }
 
             try {
-                await setDoc(doc(db, "users", userId), { name, password: pass, role });
+                await setDoc(doc(db, "users", userId), { name, password: pass, whatsapp, role });
                 await fetchUsers();
                 document.getElementById('newUserName').value = '';
                 document.getElementById('newUserPass').value = '';
-                alert("تم إضافة الحساب بنجاح سحابياً!");
+                document.getElementById('newUserWhatsapp').value = '';
+                alert("تم إضافة الحساب ورقم الواتساب بنجاح!");
             } catch (err) {
                 alert("خطأ: " + err.message);
             }
@@ -723,7 +745,6 @@
             }
         };
 
-        // دالة تشغيل الفيديوهات الذكية (Google Drive، يوتيوب، روابط مباشرة)
         function getEmbedMediaHTML(url) {
             if (!url) return '<p class="text-xs text-slate-400">لا يوجد فيديو</p>';
             
