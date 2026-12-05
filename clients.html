@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>هنا الكويتية للعقارات - العروض المتاحة</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Cairo -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Cairo', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- الهيدر العلوي للعملاء -->
+    <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-40 border-b border-amber-500/40">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+            <div class="flex items-center space-x-3 space-x-reverse">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg font-black text-2xl">
+                    <i class="fa-solid fa-building-wheat"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-black tracking-wide text-amber-400">مكتب هنا الكويتية العقارية</h1>
+                    <p class="text-xs text-slate-300 font-semibold">أفضل العروض العقارية المتاحة في جميع محافظات الكويت</p>
+                </div>
+            </div>
+            <a id="headerWhatsappBtn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black transition flex items-center gap-2 shadow-lg">
+                <i class="fa-brands fa-whatsapp text-base"></i> تواصل معنا مباشرة
+            </a>
+        </div>
+    </header>
+
+    <!-- قسم الفلاتر للزبائن -->
+    <section class="max-w-7xl mx-auto px-4 mt-6 w-full">
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+            <h2 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-filter text-amber-500"></i> ابحث عن عقارك المناسب
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">نوع العرض</label>
+                    <select id="clientFilterDeal" onchange="renderClientCards()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl font-bold">
+                        <option value="">الكل (بيع / إيجار / بدل)</option>
+                        <option value="للبيع">للبيع</option>
+                        <option value="للإيجار">للإيجار</option>
+                        <option value="للبدل">للبدل</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">نوع العقار</label>
+                    <select id="clientFilterType" onchange="renderClientCards()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl font-bold">
+                        <option value="">جميع العقارات</option>
+                        <option value="شقة">شقة</option>
+                        <option value="دور كامل">دور كامل</option>
+                        <option value="دوبلكس">دوبلكس</option>
+                        <option value="بيت">بيت</option>
+                        <option value="قسيمة">قسيمة</option>
+                        <option value="استديو">استديو</option>
+                        <option value="سرداب">سرداب</option>
+                        <option value="أرض">أرض</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">المحافظة</label>
+                    <select id="clientFilterGov" onchange="renderClientCards()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl font-bold">
+                        <option value="">جميع المحافظات</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">بحث بالمنطقة</label>
+                    <input type="text" id="clientFilterSearch" oninput="renderClientCards()" placeholder="اكتب اسم المنطقة (مثال: المطلاع، السالمية...)" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl">
+                </div>
+            </div>
+            <div class="flex justify-between items-center mt-4 pt-3 border-t">
+                <span id="clientResultsCount" class="text-xs font-bold text-slate-600">جاري تحميل العروض المتاحة...</span>
+                <button onclick="resetClientFilters()" class="text-xs text-amber-600 font-bold flex items-center gap-1 hover:underline">
+                    <i class="fa-solid fa-rotate-right"></i> مسح الفلاتر
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- شبكة عرض العقارات للزبائن (Cards Grid) -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+        <div id="clientPropertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- يتم توليد الكروت هنا تلقائياً -->
+        </div>
+    </main>
+
+    <!-- الفوتر -->
+    <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs border-t border-slate-800 mt-10">
+        <p class="font-bold text-white mb-1">مكتب هنا الكويتية للعقارات والمقاولات</p>
+        <p>جميع الحقوق محفوظة © 2026</p>
+    </footer>
+
+    <!-- برمجة الربط السحابي وواتساب بيزنس -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        // ==========================================
+        // ضع رقم واتساب بيزنس الخاص بك هنا بالصيغة الدولية (بدون + أو أصفار في البداية)
+        const companyWhatsApp = "96500000000"; 
+        // ==========================================
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCDpZYvH3K6SKl3RfPBhsa6tZNIPWugRSM",
+            authDomain: "hanaelkuwaitiarealestate.firebaseapp.com",
+            projectId: "hanaelkuwaitiarealestate",
+            storageBucket: "hanaelkuwaitiarealestate.firebasestorage.app",
+            messagingSenderId: "977437776988",
+            appId: "1:977437776988:web:d2cbc1a51ee0ce7b669a99"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        let availableProperties = [];
+
+        // تهيئة زر الواتساب العام في الهيدر
+        document.getElementById('headerWhatsappBtn').href = `https://wa.me/${companyWhatsApp}?text=${encodeURIComponent("السلام عليكم مكتب هنا الكويتية العقارية، أرغب في الاستفسار عن العروض المتاحة لديكم.")}`;
+
+        // دالة تشغيل الفيديو المدمج (يوتيوب / درايف / مباشر)
+        function getEmbedMediaHTML(url) {
+            if (!url) {
+                return `
+                    <div class="w-full h-48 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center text-amber-400/80 border border-slate-700">
+                        <i class="fa-solid fa-building text-4xl mb-2"></i>
+                        <span class="text-xs font-bold text-slate-300">تواصل معنا لطلب فيديو المعاينة</span>
+                    </div>
+                `;
+            }
+            
+            if (url.includes('drive.google.com')) {
+                const match = url.match(/\/d\/([^\/]+)/) || url.match(/id=([^&]+)/);
+                if (match && match[1]) {
+                    return `<iframe class="w-full h-48 rounded-2xl bg-black" src="https://drive.google.com/file/d/${match[1]}/preview" frameborder="0" allow="autoplay" allowfullscreen></iframe>`;
+                }
+            }
+
+            if (url.includes('youtube.com') || url.includes('youtu.be')) {
+                let regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+                let match = url.match(regExp);
+                let videoId = (match && match[2].length === 11) ? match[2] : null;
+                if (videoId) {
+                    return `<iframe class="w-full h-48 rounded-2xl" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+                }
+            }
+
+            return `<video src="${url}" controls class="w-full h-48 rounded-2xl bg-black object-cover" preload="metadata"></video>`;
+        }
+
+        // جلب العقارات المتاحة فقط من Firebase (بدون بيانات الملاك أو المناديب)
+        async function loadPublicProperties() {
+            try {
+                const querySnapshot = await getDocs(collection(db, "apartments"));
+                availableProperties = [];
+                const govSet = new Set();
+
+                querySnapshot.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    // فلتر أمان: عرض العقارات "المتاحة" فقط للجمهور واستبعاد الطلبات والمباعة والمحجوزة
+                    if (data.status === "متاحة" && data.dealType !== "طلب") {
+                        // استخراج البيانات العامة فقط وتجاهل بيانات المالك والمندوب
+                        availableProperties.push({
+                            id: docSnap.id,
+                            propType: data.propType || 'عقار',
+                            dealType: data.dealType || 'للبيع',
+                            governorate: data.governorate || '',
+                            city: data.city || '',
+                            price: data.price || 0,
+                            swapOffered: data.swapOffered || '',
+                            swapRequired: data.swapRequired || '',
+                            videoUrl: data.videoUrl || '',
+                            isFeatured: !!data.isFeatured
+                        });
+                        if (data.governorate) govSet.add(data.governorate);
+                    }
+                });
+
+                // ترتيب العروض المميزة لتظهر في البداية
+                availableProperties.sort((a, b) => (b.isFeatured === true) - (a.isFeatured === true));
+
+                // تعبئة قائمة المحافظات المتاحة
+                const govSelect = document.getElementById('clientFilterGov');
+                govSet.forEach(gov => {
+                    govSelect.appendChild(new Option(gov, gov));
+                });
+
+                renderClientCards();
+            } catch (error) {
+                console.error("خطأ في تحميل العروض:", error);
+                document.getElementById('clientResultsCount').innerText = "حدث خطأ أثناء تحميل العروض، يرجى تحديث الصفحة.";
+            }
+        }
+
+        window.renderClientCards = function() {
+            const dealF = document.getElementById('clientFilterDeal').value;
+            const typeF = document.getElementById('clientFilterType').value;
+            const govF = document.getElementById('clientFilterGov').value;
+            const searchF = document.getElementById('clientFilterSearch').value.toLowerCase().trim();
+
+            const grid = document.getElementById('clientPropertiesGrid');
+            grid.innerHTML = '';
+
+            const filtered = availableProperties.filter(prop => {
+                const matchDeal = !dealF || prop.dealType === dealF;
+                const matchType = !typeF || prop.propType === typeF;
+                const matchGov = !govF || prop.governorate === govF;
+                const matchSearch = !searchF || 
+                                    prop.city.toLowerCase().includes(searchF) || 
+                                    prop.governorate.toLowerCase().includes(searchF) ||
+                                    prop.propType.toLowerCase().includes(searchF);
+                return matchDeal && matchType && matchGov && matchSearch;
+            });
+
+            document.getElementById('clientResultsCount').innerText = `متاح حالياً ${filtered.length} عرض عقاري`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200">
+                        <i class="fa-solid fa-house-circle-xmark text-4xl text-slate-300 mb-3"></i>
+                        <p class="text-slate-600 font-bold text-sm">لا توجد عروض مطابقة لبحثك حالياً.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(prop => {
+                const shortCode = prop.id.slice(-5).toUpperCase();
+                
+                // تنسيق السعر أو تفاصيل البدل
+                let priceBlock = '';
+                let priceTextForWhatsapp = '';
+
+                if (prop.dealType === 'للبدل') {
+                    priceBlock = `
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-1">
+                            <div class="font-bold text-amber-900"><i class="fa-solid fa-right-left text-amber-600"></i> معروض للبدل: <span class="font-normal">${prop.swapOffered || 'تواصل للتفاصيل'}</span></div>
+                            <div class="font-bold text-slate-700">المطلوب: <span class="font-normal">${prop.swapRequired || 'تواصل للتفاصيل'}</span></div>
+                        </div>
+                    `;
+                    priceTextForWhatsapp = `للبدل (المعروض: ${prop.swapOffered || '-'})`;
+                } else {
+                    const formattedPrice = Number(prop.price) > 0 ? `${Number(prop.price).toLocaleString()} د.ك` : 'السعر عند التواصل';
+                    priceBlock = `
+                        <div class="flex items-baseline justify-between bg-slate-100 px-3.5 py-2.5 rounded-xl">
+                            <span class="text-xs font-bold text-slate-500">السعر المطلوب:</span>
+                            <span class="text-lg font-black text-slate-900">${formattedPrice}</span>
+                        </div>
+                    `;
+                    priceTextForWhatsapp = formattedPrice;
+                }
+
+                // تجهيز رسالة الواتساب التلقائية للعميل
+                const waMessage = `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن هذا العقار:\n• كود العرض: #${shortCode}\n• العقار: ${prop.propType} (${prop.dealType})\n• الموقع: ${prop.governorate} - ${prop.city}\n• التفاصيل/السعر: ${priceTextForWhatsapp}`;
+                const waLink = `https://wa.me/${companyWhatsApp}?text=${encodeURIComponent(waMessage)}`;
+
+                const featuredRibbon = prop.isFeatured 
+                    ? `<span class="bg-amber-500 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm"><i class="fa-solid fa-star"></i> عرض مميز</span>` 
+                    : '';
+
+                const cardHTML = `
+                    <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition border border-slate-200 flex flex-col justify-between space-y-4">
+                        <div class="space-y-3">
+                            <!-- شريط نوع العرض والتمييز -->
+                            <div class="flex justify-between items-center">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-3 py-1 bg-slate-900 text-amber-400 rounded-lg text-xs font-black">${prop.dealType}</span>
+                                    <span class="px-2.5 py-1 bg-slate-100 text-slate-800 rounded-lg text-xs font-bold">${prop.propType}</span>
+                                </div>
+                                ${featuredRibbon}
+                            </div>
+
+                            <!-- مشغل الفيديو أو الصورة البديلة -->
+                            ${getEmbedMediaHTML(prop.videoUrl)}
+
+                            <!-- العنوان والمنطقة -->
+                            <div>
+                                <div class="flex justify-between items-center text-[11px] text-slate-400 font-bold mb-0.5">
+                                    <span>كود العرض: #${shortCode}</span>
+                                </div>
+                                <h3 class="text-base font-black text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-location-dot text-amber-500"></i> ${prop.governorate} - ${prop.city}
+                                </h3>
+                            </div>
+
+                            <!-- السعر أو البدل -->
+                            ${priceBlock}
+                        </div>
+
+                        <!-- زر واتساب بيزنس المباشر -->
+                        <a href="${waLink}" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition shadow-md flex items-center justify-center gap-2 text-sm">
+                            <i class="fa-brands fa-whatsapp text-xl"></i> اطلب التفاصيل عبر واتساب
+                        </a>
+                    </div>
+                `;
+                grid.innerHTML += cardHTML;
+            });
+        };
+
+        window.resetClientFilters = function() {
+            document.getElementById('clientFilterDeal').value = '';
+            document.getElementById('clientFilterType').value = '';
+            document.getElementById('clientFilterGov').value = '';
+            document.getElementById('clientFilterSearch').value = '';
+            renderClientCards();
+        };
+
+        window.addEventListener('DOMContentLoaded', loadPublicProperties);
+    </script>
+</body>
+</html>
