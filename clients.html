@@ -12,38 +12,83 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Cairo', sans-serif; }
+
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: max-content;
+            animation: marquee 26s linear infinite;
+        }
+        .animate-marquee:hover {
+            animation-play-state: paused;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .card-animate {
+            animation: fadeUp 0.45s ease-out both;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+        }
+        .featured-pulse {
+            animation: pulseGlow 2.4s infinite;
+        }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- الهيدر العلوي للعملاء -->
     <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-40 border-b border-amber-500/40">
-        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap justify-between items-center gap-3">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap justify-between items-center gap-3">
             <div class="flex items-center space-x-3 space-x-reverse">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg font-black text-2xl">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-950 shadow-lg font-black text-xl">
                     <i class="fa-solid fa-building-wheat"></i>
                 </div>
                 <div>
-                    <h1 class="text-xl font-black tracking-wide text-amber-400">مكتب هنا الكويتية العقارية</h1>
-                    <p class="text-xs text-slate-300 font-semibold">أفضل العروض العقارية المتاحة في جميع محافظات الكويت</p>
+                    <h1 class="text-lg sm:text-xl font-black tracking-wide text-amber-400">مكتب هنا الكويتية العقارية</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-300 font-semibold">أفضل العروض العقارية المتاحة في جميع محافظات الكويت</p>
                 </div>
             </div>
-            <a id="headerWhatsappBtn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2.5 rounded-xl text-xs font-black transition flex items-center gap-2 shadow-lg">
+            <a id="headerWhatsappBtn" href="#" target="_blank" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-black transition transform hover:scale-105 flex items-center gap-2 shadow-lg">
                 <i class="fa-brands fa-whatsapp text-base"></i> تواصل مع الإدارة
             </a>
         </div>
     </header>
 
+    <!-- شريط العروض المميزة المتحرك للعملاء -->
+    <section class="bg-slate-950 py-2.5 overflow-hidden border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 flex items-center gap-2 mb-1 text-xs font-bold text-amber-400">
+            <i class="fa-solid fa-fire text-amber-400 animate-bounce"></i> أحدث العروض المميزة:
+        </div>
+        <div class="overflow-hidden w-full whitespace-nowrap">
+            <div id="clientMarqueeBar" class="animate-marquee flex gap-3"></div>
+        </div>
+    </section>
+
     <!-- قسم الفلاتر للزبائن -->
-    <section class="max-w-7xl mx-auto px-4 mt-6 w-full">
-        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200">
+    <section class="max-w-7xl mx-auto px-4 mt-5 w-full">
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-slate-200 transition hover:border-amber-300">
             <h2 class="text-sm font-black text-slate-800 mb-3 flex items-center gap-2">
                 <i class="fa-solid fa-filter text-amber-500"></i> ابحث عن عقارك المناسب
             </h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">نوع العرض</label>
-                    <select id="clientFilterDeal" onchange="renderClientCards()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl font-bold">
+                    <select id="clientFilterDeal" onchange="renderClientCards()" class="w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl font-bold focus:ring-2 focus:ring-amber-400 outline-none">
                         <option value="">الكل (بيع / إيجار / بدل)</option>
                         <option value="للبيع">للبيع</option>
                         <option value="للإيجار">للإيجار</option>
@@ -52,7 +97,7 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">نوع العقار</label>
-                    <select id="clientFilterType" onchange="renderClientCards()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl font-bold">
+                    <select id="clientFilterType" onchange="renderClientCards()" class="w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl font-bold focus:ring-2 focus:ring-amber-400 outline-none">
                         <option value="">جميع العقارات</option>
                         <option value="شقة">شقة</option>
                         <option value="دور كامل">دور كامل</option>
@@ -66,13 +111,13 @@
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">المحافظة</label>
-                    <select id="clientFilterGov" onchange="renderClientCards()" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl font-bold">
+                    <select id="clientFilterGov" onchange="renderClientCards()" class="w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl font-bold focus:ring-2 focus:ring-amber-400 outline-none">
                         <option value="">جميع المحافظات</option>
                     </select>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-600 mb-1">بحث بالمنطقة</label>
-                    <input type="text" id="clientFilterSearch" oninput="renderClientCards()" placeholder="اكتب اسم المنطقة (مثال: المطلاع، السالمية...)" class="w-full px-3 py-2.5 text-sm bg-slate-50 border rounded-xl">
+                    <input type="text" id="clientFilterSearch" oninput="renderClientCards()" placeholder="اكتب اسم المنطقة (مثال: المطلاع، السالمية...)" class="w-full px-3 py-2 text-sm bg-slate-50 border rounded-xl focus:ring-2 focus:ring-amber-400 outline-none">
                 </div>
             </div>
             <div class="flex justify-between items-center mt-4 pt-3 border-t">
@@ -86,13 +131,13 @@
 
     <!-- شبكة عرض العقارات للزبائن -->
     <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
-        <div id="clientPropertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <div id="clientPropertiesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </main>
 
     <!-- الفوتر -->
     <footer class="bg-slate-900 text-slate-400 py-6 text-center text-xs border-t border-slate-800 mt-10">
         <p class="font-bold text-white mb-1">مكتب هنا الكويتية للعقارات والمقاولات</p>
-        <p>جميع الحقوق محفوظة © 2026</p>
+        <p>جميع الحقوق محفوظة &copy; 2026</p>
     </footer>
 
     <!-- برمجة الربط السحابي وواتساب المناديب ونظام الإحالة -->
@@ -131,9 +176,10 @@
         const referrerName = getReferralSource();
         let availableProperties = [];
 
+        const pageShareUrl = window.location.href.split('#')[0];
         const headerMsg = referrerName
-            ? `السلام عليكم مكتب هنا الكويتية العقارية،\nأنا جاي عن طريق: ${referrerName}\nأرغب في الاستفسار عن العروض المتاحة لديكم.`
-            : "السلام عليكم مكتب هنا الكويتية العقارية، أرغب في الاستفسار عن العروض المتاحة لديكم.";
+            ? `السلام عليكم مكتب هنا الكويتية العقارية،\nأنا جاي عن طريق: ${referrerName}\nأرغب في الاستفسار عن العروض المتاحة:\n🔗 رابط الصفحة: ${pageShareUrl}`
+            : `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن العروض المتاحة:\n🔗 رابط الصفحة: ${pageShareUrl}`;
         document.getElementById('headerWhatsappBtn').href = `https://wa.me/${defaultWhatsApp}?text=${encodeURIComponent(headerMsg)}`;
 
         function formatPhoneForWhatsApp(rawPhone) {
@@ -149,12 +195,13 @@
             return cleaned;
         }
 
+        // حجم عرض مصغر ومتناسق على شاشة الموبايل
         function getEmbedMediaHTML(url) {
             if (!url) {
                 return `
-                    <div class="w-full h-48 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center text-amber-400/80 border border-slate-700">
-                        <i class="fa-solid fa-building text-4xl mb-2"></i>
-                        <span class="text-xs font-bold text-slate-300">تواصل معنا لطلب فيديو المعاينة</span>
+                    <div class="w-full h-36 sm:h-44 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 flex flex-col items-center justify-center text-amber-400/80 border border-slate-700">
+                        <i class="fa-solid fa-building text-3xl mb-1.5"></i>
+                        <span class="text-[11px] font-bold text-slate-300">تواصل معنا لطلب فيديو المعاينة</span>
                     </div>
                 `;
             }
@@ -162,7 +209,7 @@
             if (url.includes('drive.google.com')) {
                 const match = url.match(/\/d\/([^\/]+)/) || url.match(/id=([^&]+)/);
                 if (match && match[1]) {
-                    return `<iframe class="w-full h-48 rounded-2xl bg-black" src="https://drive.google.com/file/d/${match[1]}/preview" frameborder="0" allow="autoplay" allowfullscreen></iframe>`;
+                    return `<iframe class="w-full h-36 sm:h-44 rounded-2xl bg-black" src="https://drive.google.com/file/d/${match[1]}/preview" frameborder="0" allow="autoplay" allowfullscreen></iframe>`;
                 }
             }
 
@@ -171,12 +218,51 @@
                 let match = url.match(regExp);
                 let videoId = (match && match[2].length === 11) ? match[2] : null;
                 if (videoId) {
-                    return `<iframe class="w-full h-48 rounded-2xl" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
+                    return `<iframe class="w-full h-36 sm:h-44 rounded-2xl" src="https://www.youtube.com/embed/${videoId}" frameborder="0" allowfullscreen></iframe>`;
                 }
             }
 
-            return `<video src="${url}" controls class="w-full h-48 rounded-2xl bg-black object-cover" preload="metadata"></video>`;
+            return `<video src="${url}" controls class="w-full h-36 sm:h-44 rounded-2xl bg-black object-cover" preload="metadata"></video>`;
         }
+
+        function renderClientMarquee() {
+            const bar = document.getElementById('clientMarqueeBar');
+            if (!bar) return;
+            const featuredList = availableProperties.filter(p => p.isFeatured);
+            const listToShow = featuredList.length > 0 ? featuredList : availableProperties.slice(0, 6);
+
+            if (listToShow.length === 0) {
+                bar.innerHTML = '<span class="text-xs text-slate-400 px-4">عروض عقارية متنوعة متاحة في جميع محافظات الكويت</span>';
+                return;
+            }
+
+            let html = '';
+            for (let i = 0; i < 2; i++) {
+                listToShow.forEach(prop => {
+                    const priceLabel = prop.dealType === 'للبدل'
+                        ? 'للبدل'
+                        : (Number(prop.price) > 0 ? `${Number(prop.price).toLocaleString()} د.ك` : 'للتواصل');
+                    html += `
+                        <button onclick="quickFilterByGov('${prop.governorate.replace(/'/g, "\\'")}')" class="bg-slate-900 hover:bg-slate-800 border border-amber-500/40 px-3.5 py-1.5 rounded-xl text-white text-xs font-bold transition shrink-0 flex items-center gap-2">
+                            <i class="fa-solid fa-star text-amber-400"></i>
+                            <span>${prop.propType} (${prop.dealType})</span>
+                            <span class="text-amber-300">• ${prop.city || prop.governorate}</span>
+                            <span class="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-md text-[11px]">${priceLabel}</span>
+                        </button>
+                    `;
+                });
+            }
+            bar.innerHTML = html;
+        }
+
+        window.quickFilterByGov = function(govName) {
+            const govSelect = document.getElementById('clientFilterGov');
+            if (govSelect) {
+                govSelect.value = govName;
+                renderClientCards();
+                document.getElementById('clientPropertiesGrid')?.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
 
         async function loadPublicProperties() {
             try {
@@ -222,6 +308,7 @@
                     govSelect.appendChild(new Option(gov, gov));
                 });
 
+                renderClientMarquee();
                 renderClientCards();
             } catch (error) {
                 console.error("خطأ في تحميل العروض:", error);
@@ -253,7 +340,7 @@
 
             if (filtered.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200">
+                    <div class="col-span-full bg-white rounded-3xl p-12 text-center border border-slate-200 card-animate">
                         <i class="fa-solid fa-house-circle-xmark text-4xl text-slate-300 mb-3"></i>
                         <p class="text-slate-600 font-bold text-sm">لا توجد عروض مطابقة لبحثك حالياً.</p>
                     </div>
@@ -261,7 +348,9 @@
                 return;
             }
 
-            filtered.forEach(prop => {
+            const baseShareUrl = window.location.origin + window.location.pathname + (referrerName ? `?ref=${encodeURIComponent(referrerName)}` : '');
+
+            filtered.forEach((prop, idx) => {
                 const shortCode = prop.id.slice(-5).toUpperCase();
                 
                 let priceBlock = '';
@@ -269,7 +358,7 @@
 
                 if (prop.dealType === 'للبدل') {
                     priceBlock = `
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs space-y-1">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs space-y-1">
                             <div class="font-bold text-amber-900"><i class="fa-solid fa-right-left text-amber-600"></i> معروض للبدل: <span class="font-normal">${prop.swapOffered || 'تواصل للتفاصيل'}</span></div>
                             <div class="font-bold text-slate-700">المطلوب: <span class="font-normal">${prop.swapRequired || 'تواصل للتفاصيل'}</span></div>
                         </div>
@@ -278,25 +367,26 @@
                 } else {
                     const formattedPrice = Number(prop.price) > 0 ? `${Number(prop.price).toLocaleString()} د.ك` : 'السعر عند التواصل';
                     priceBlock = `
-                        <div class="flex items-baseline justify-between bg-slate-100 px-3.5 py-2.5 rounded-xl">
+                        <div class="flex items-baseline justify-between bg-slate-100 px-3.5 py-2 rounded-xl">
                             <span class="text-xs font-bold text-slate-500">السعر المطلوب:</span>
-                            <span class="text-lg font-black text-slate-900">${formattedPrice}</span>
+                            <span class="text-base sm:text-lg font-black text-slate-900">${formattedPrice}</span>
                         </div>
                     `;
                     priceTextForWhatsapp = formattedPrice;
                 }
 
+                // تضمين رابط الإحالة/العرض بصيغة واضحة ليظهر كرابط قابل للضغط في واتساب
                 const referralLine = referrerName ? `\n• محول بواسطة: ${referrerName}` : '';
-                const waMessage = `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن هذا العقار:\n• كود العرض: #${shortCode}\n• العقار: ${prop.propType} (${prop.dealType})\n• الموقع: ${prop.governorate} - ${prop.city}\n• التفاصيل/السعر: ${priceTextForWhatsapp}${referralLine}`;
+                const waMessage = `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن هذا العقار:\n• كود العرض: #${shortCode}\n• العقار: ${prop.propType} (${prop.dealType})\n• الموقع: ${prop.governorate} - ${prop.city}\n• التفاصيل/السعر: ${priceTextForWhatsapp}${referralLine}\n🔗 رابط العرض: ${baseShareUrl}`;
                 const waLink = `https://wa.me/${prop.contactPhone}?text=${encodeURIComponent(waMessage)}`;
 
                 const featuredRibbon = prop.isFeatured 
-                    ? `<span class="bg-amber-500 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm"><i class="fa-solid fa-star"></i> عرض مميز</span>` 
+                    ? `<span class="bg-amber-500 text-slate-950 text-[11px] font-black px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-sm featured-pulse"><i class="fa-solid fa-star"></i> عرض مميز</span>` 
                     : '';
 
                 const cardHTML = `
-                    <div class="bg-white rounded-3xl p-4 shadow-sm hover:shadow-md transition border border-slate-200 flex flex-col justify-between space-y-4">
-                        <div class="space-y-3">
+                    <div style="animation-delay: ${Math.min(idx * 60, 360)}ms" class="card-animate bg-white rounded-3xl p-4 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-slate-200 flex flex-col justify-between space-y-3.5">
+                        <div class="space-y-2.5">
                             <div class="flex justify-between items-center">
                                 <div class="flex items-center gap-1.5">
                                     <span class="px-3 py-1 bg-slate-900 text-amber-400 rounded-lg text-xs font-black">${prop.dealType}</span>
@@ -311,7 +401,7 @@
                                 <div class="flex justify-between items-center text-[11px] text-slate-400 font-bold mb-0.5">
                                     <span>كود العرض: #${shortCode}</span>
                                 </div>
-                                <h3 class="text-base font-black text-slate-900 flex items-center gap-1.5">
+                                <h3 class="text-sm sm:text-base font-black text-slate-900 flex items-center gap-1.5">
                                     <i class="fa-solid fa-location-dot text-amber-500"></i> ${prop.governorate} - ${prop.city}
                                 </h3>
                             </div>
@@ -319,8 +409,8 @@
                             ${priceBlock}
                         </div>
 
-                        <a href="${waLink}" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition shadow-md flex items-center justify-center gap-2 text-sm">
-                            <i class="fa-brands fa-whatsapp text-xl"></i> اطلب التفاصيل عبر واتساب
+                        <a href="${waLink}" target="_blank" class="w-full py-2.5 sm:py-3 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white font-black rounded-2xl transition shadow-md flex items-center justify-center gap-2 text-xs sm:text-sm">
+                            <i class="fa-brands fa-whatsapp text-lg sm:text-xl"></i> اطلب التفاصيل عبر واتساب
                         </a>
                     </div>
                 `;
