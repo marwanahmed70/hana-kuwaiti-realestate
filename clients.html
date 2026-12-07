@@ -95,14 +95,14 @@
         <p>جميع الحقوق محفوظة © 2026</p>
     </footer>
 
-    <!-- برمجة الربط السحابي وواتساب المناديب الثابت -->
+    <!-- برمجة الربط السحابي وواتساب المناديب ونظام الإحالة -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
         import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
         // ==========================================
         // رقم واتساب الإدارة الاحتياطي (يستخدم في الهيدر أو لو المندوب ملوش رقم مسجل)
-        const defaultWhatsApp = "96550118993"; 
+        const defaultWhatsApp = "96500000000"; 
         // ==========================================
 
         const firebaseConfig = {
@@ -117,11 +117,25 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
+        function getReferralSource() {
+            const params = new URLSearchParams(window.location.search);
+            const refParam = params.get('ref');
+            if (refParam && refParam.trim() !== "") {
+                const cleanRef = refParam.trim();
+                localStorage.setItem('hana_referrer', cleanRef);
+                return cleanRef;
+            }
+            return localStorage.getItem('hana_referrer') || "";
+        }
+
+        const referrerName = getReferralSource();
         let availableProperties = [];
 
-        document.getElementById('headerWhatsappBtn').href = `https://wa.me/${defaultWhatsApp}?text=${encodeURIComponent("السلام عليكم مكتب هنا الكويتية العقارية، أرغب في الاستفسار عن العروض المتاحة لديكم.")}`;
+        const headerMsg = referrerName
+            ? `السلام عليكم مكتب هنا الكويتية العقارية،\nأنا جاي عن طريق: ${referrerName}\nأرغب في الاستفسار عن العروض المتاحة لديكم.`
+            : "السلام عليكم مكتب هنا الكويتية العقارية، أرغب في الاستفسار عن العروض المتاحة لديكم.";
+        document.getElementById('headerWhatsappBtn').href = `https://wa.me/${defaultWhatsApp}?text=${encodeURIComponent(headerMsg)}`;
 
-        // دالة تنسيق الرقم ليصبح دولياً وصالحاً للواتساب
         function formatPhoneForWhatsApp(rawPhone) {
             if (!rawPhone) return defaultWhatsApp;
             let cleaned = rawPhone.toString()
@@ -130,8 +144,8 @@
                 .replace(/^0+/, '');
 
             if (!cleaned) return defaultWhatsApp;
-            if (cleaned.length === 8) return '965' + cleaned; // كويتي
-            if (cleaned.length === 10 && cleaned.startsWith('1')) return '20' + cleaned; // مصري
+            if (cleaned.length === 8) return '965' + cleaned;
+            if (cleaned.length === 10 && cleaned.startsWith('1')) return '20' + cleaned;
             return cleaned;
         }
 
@@ -164,10 +178,8 @@
             return `<video src="${url}" controls class="w-full h-48 rounded-2xl bg-black object-cover" preload="metadata"></video>`;
         }
 
-        // جلب بيانات المناديب وأرقام واتسابهم ثم جلب العقارات المتاحة
         async function loadPublicProperties() {
             try {
-                // 1. جلب خريطة أرقام الواتساب الخاصة بالمناديب من جدول users
                 const usersSnapshot = await getDocs(collection(db, "users"));
                 const agentWhatsAppMap = {};
                 usersSnapshot.forEach((docSnap) => {
@@ -177,7 +189,6 @@
                     }
                 });
 
-                // 2. جلب العقارات المتاحة وربط كل عقار برقم واتساب المندوب المسؤول عنه
                 const querySnapshot = await getDocs(collection(db, "apartments"));
                 availableProperties = [];
                 const govSet = new Set();
@@ -185,7 +196,6 @@
                 querySnapshot.forEach((docSnap) => {
                     const data = docSnap.data();
                     if (data.status === "متاحة" && data.dealType !== "طلب") {
-                        // البحث عن رقم المندوب الثابت، ولو مش متسجل يستخدم رقم الإدارة الاحتياطي
                         const assignedWhatsApp = agentWhatsAppMap[data.agent] || defaultWhatsApp;
 
                         availableProperties.push({
@@ -276,7 +286,8 @@
                     priceTextForWhatsapp = formattedPrice;
                 }
 
-                const waMessage = `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن هذا العقار:\n• كود العرض: #${shortCode}\n• العقار: ${prop.propType} (${prop.dealType})\n• الموقع: ${prop.governorate} - ${prop.city}\n• التفاصيل/السعر: ${priceTextForWhatsapp}`;
+                const referralLine = referrerName ? `\n• محول بواسطة: ${referrerName}` : '';
+                const waMessage = `السلام عليكم مكتب هنا الكويتية العقارية،\nأرغب في الاستفسار عن هذا العقار:\n• كود العرض: #${shortCode}\n• العقار: ${prop.propType} (${prop.dealType})\n• الموقع: ${prop.governorate} - ${prop.city}\n• التفاصيل/السعر: ${priceTextForWhatsapp}${referralLine}`;
                 const waLink = `https://wa.me/${prop.contactPhone}?text=${encodeURIComponent(waMessage)}`;
 
                 const featuredRibbon = prop.isFeatured 
@@ -308,7 +319,6 @@
                             ${priceBlock}
                         </div>
 
-                        <!-- زر واتساب مباشر لرقم المندوب الثابت -->
                         <a href="${waLink}" target="_blank" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-2xl transition shadow-md flex items-center justify-center gap-2 text-sm">
                             <i class="fa-brands fa-whatsapp text-xl"></i> اطلب التفاصيل عبر واتساب
                         </a>
