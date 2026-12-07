@@ -475,9 +475,7 @@
 
                 if (users.length === 0) {
                     const defaultUsers = [
-                        { id: "user_alaa", name: "الاء", password: "123", role: "admin", whatsapp: "" },
-                        { id: "user_abu_omar", name: "ابو عمر", password: "123", role: "agent", whatsapp: "" },
-                        { id: "user_abu_salah", name: "ابو صلاح", password: "123", role: "agent", whatsapp: "" }
+                        { id: "user_alaa", name: "الاء", password: "12345678900", role: "admin", whatsapp: "" }
                     ];
                     for(let u of defaultUsers) {
                         await setDoc(doc(db, "users", u.id), u);
