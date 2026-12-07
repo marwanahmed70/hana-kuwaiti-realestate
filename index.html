@@ -125,7 +125,7 @@
 
     <!-- الهيدر العلوي -->
     <header class="bg-slate-900 text-white shadow-xl sticky top-0 z-40 border-b border-amber-500/30">
-        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-2">
             <div class="flex items-center space-x-3 space-x-reverse">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-600 flex items-center justify-center text-slate-900 shadow-lg font-black text-2xl">
                     <i class="fa-solid fa-building-circle-check"></i>
@@ -137,8 +137,11 @@
                     </p>
                 </div>
             </div>
-            <div class="flex items-center space-x-2 space-x-reverse mt-2 sm:mt-0">
-                <div id="currentUserBadge" class="text-xs px-3 py-1 bg-slate-800 text-amber-400 rounded-xl font-bold border border-slate-700"></div>
+            <div class="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
+                <div id="currentUserBadge" class="text-xs px-3 py-1.5 bg-slate-800 text-amber-400 rounded-xl font-bold border border-slate-700"></div>
+                <button id="myReferralCopyBtn" onclick="copyCurrentUserReferralLink()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 shadow" title="انسخ رابط الإحالة الخاص بك">
+                    <i class="fa-solid fa-link"></i> نسخ رابط الإحالة
+                </button>
                 <div id="adminPanelBtnContainer" class="hidden">
                     <button onclick="openUsersModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1">
                         <i class="fa-solid fa-users-gear"></i> إدارة المناديب
@@ -473,9 +476,10 @@
                     users.push({ id: docSnap.id, ...docSnap.data() });
                 });
 
+                // عند بدء النظام بقاعدة مستخدمين فارغة، يتم إنشاء حساب "حياة" فقط
                 if (users.length === 0) {
                     const defaultUsers = [
-                        { id: "user_alaa", name: "الاء", password: "12345678900", role: "admin", whatsapp: "" }
+                        { id: "user_hayat", name: "حياة", password: "12345678900", role: "admin", whatsapp: " 96550118993" }
                     ];
                     for(let u of defaultUsers) {
                         await setDoc(doc(db, "users", u.id), u);
@@ -569,12 +573,36 @@
         function updateUserBadge() {
             const badge = document.getElementById('currentUserBadge');
             const adminBtn = document.getElementById('adminPanelBtnContainer');
-            if(badge) badge.innerText = currentUser + (isAdmin() ? ' (أدمن)' : ' (مندوب)');
+            const refBtn = document.getElementById('myReferralCopyBtn');
+
+            if(badge) badge.innerText = currentUser ? (currentUser + (isAdmin() ? ' (أدمن)' : ' (مندوب)')) : '';
+            if(refBtn) {
+                if(currentUser) refBtn.classList.remove('hidden');
+                else refBtn.classList.add('hidden');
+            }
             if(adminBtn) {
                 if(isAdmin()) adminBtn.classList.remove('hidden');
                 else adminBtn.classList.add('hidden');
             }
         }
+
+        function buildReferralLink(agentName) {
+            const currentUrl = new URL(window.location.href);
+            const pathParts = currentUrl.pathname.split('/');
+            pathParts.pop();
+            const basePath = pathParts.join('/') + '/clients.html';
+            return `${currentUrl.origin}${basePath}?ref=${encodeURIComponent(agentName)}`;
+        }
+
+        window.copyCurrentUserReferralLink = function() {
+            if (!currentUser) return;
+            const referralUrl = buildReferralLink(currentUser);
+            navigator.clipboard.writeText(referralUrl).then(() => {
+                alert(`تم نسخ رابط الإحالة الخاص بك (${currentUser}):\n${referralUrl}`);
+            }).catch(() => {
+                prompt("انسخ رابط الإحالة الخاص بك من هنا:", referralUrl);
+            });
+        };
 
         window.handleLogin = function(e) {
             e.preventDefault();
@@ -608,14 +636,8 @@
             document.getElementById('usersModal').classList.add('hidden');
         };
 
-        // نسخ رابط الإحالة الخاص بالمندوب بضغطة واحدة
         window.copyAgentReferralLink = function(agentName) {
-            const currentUrl = new URL(window.location.href);
-            const pathParts = currentUrl.pathname.split('/');
-            pathParts.pop();
-            const basePath = pathParts.join('/') + '/clients.html';
-            const referralUrl = `${currentUrl.origin}${basePath}?ref=${encodeURIComponent(agentName)}`;
-
+            const referralUrl = buildReferralLink(agentName);
             navigator.clipboard.writeText(referralUrl).then(() => {
                 alert(`تم نسخ رابط الإحالة الخاص بـ (${agentName}):\n${referralUrl}`);
             }).catch(() => {
@@ -646,7 +668,7 @@
                                 <i class="fa-solid fa-link"></i> نسخ الرابط
                             </button>
                             <button onclick="openEditUserModal('${u.id}')" class="w-8 h-8 bg-blue-50 text-blue-600 rounded-lg hover:bg-blue-100 transition inline-flex items-center justify-center" title="تعديل الاسم والباسورد والواتساب"><i class="fa-solid fa-pen"></i></button>
-                            ${u.name !== 'الاء' ? `<button onclick="deleteUser('${u.id}')" class="w-8 h-8 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition inline-flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>` : ''}
+                            ${u.name !== 'حياة' ? `<button onclick="deleteUser('${u.id}')" class="w-8 h-8 bg-rose-50 text-rose-600 rounded-lg hover:bg-rose-100 transition inline-flex items-center justify-center" title="حذف"><i class="fa-solid fa-trash"></i></button>` : ''}
                         </div>
                     </div>
                 `;
